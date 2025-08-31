@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <title>CV Interactivo - Walter Rodas</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      margin: 0;
+      display: flex;
+      height: 100vh;
+      transition: background 0.3s, color 0.3s;
+    }
+    body.light { background: #f4f6f9; color: #000; }
+    body.dark { background: #1e1e1e; color: #f4f4f4; }
+    .cv {
+      width: 40%;
+      padding: 20px;
+      background: #fff;
+      box-shadow: 2px 0 10px rgba(0,0,0,0.1);
+      overflow-y: auto;
+      transition: background 0.3s, color 0.3s;
+    }
+    body.dark .cv { background: #2b2b2b; color: #f4f4f4; }
+    .cv img {
+      width: 150px; border-radius: 50%; display: block; margin: 0 auto 15px;
+    }
+    .cv h2 { text-align: center; margin-bottom: 5px; }
+    .cv p { text-align: center; margin: 5px 0; }
+    .section { margin-top: 20px; }
+    .section h3 {
+      border-bottom: 2px solid #ccc; padding-bottom: 5px; margin-bottom: 10px;
+    }
+    .portfolio {
+      display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-top: 10px;
+    }
+    .portfolio img {
+      width: 100%; border-radius: 10px; box-shadow: 0 2px 6px rgba(0,0,0,0.2);
+      transition: transform 0.3s;
+    }
+    .portfolio img:hover { transform: scale(1.05); }
+    .chatbot { flex: 1; display: flex; flex-direction: column; transition: background 0.3s; }
+    body.light .chatbot { background: #eef2f5; }
+    body.dark .chatbot { background: #121212; }
+    .messages { flex: 1; overflow-y: auto; padding: 20px; }
+    .bot, .user {
+      margin-bottom: 15px; max-width: 70%; padding: 10px; border-radius: 10px;
+    }
+    .bot { background: #fff; align-self: flex-start; }
+    body.dark .bot { background: #333; color: #f4f4f4; }
+    .user { background: #0078ff; color: #fff; align-self: flex-end; }
+    .input-area {
+      display: flex; padding: 10px; background: #ddd;
+    }
+    body.dark .input-area { background: #222; }
+    .input-area input {
+      flex: 1; padding: 10px; border: none; border-radius: 5px;
+    }
+    .input-area button {
+      margin-left: 10px; padding: 10px 15px; border: none;
+      background: #0078ff; color: white; border-radius: 5px; cursor: pointer;
+    }
+    .mic-btn { background: red; }
+    .theme-btn { background: purple; }
+    .lang-btn { background: green; }
+  </style>
+</head>
+<body class="light">
+  <!-- CV -->
+  <div class="cv" id="cv">
+    <img src="https://i.ibb.co/ZSk6NY0/avatar-cv.png" alt="Walter Rodas">
+    <h2 id="name">Walter Marcelo Rodas</h2>
+    <p>📍 Córdoba, Argentina</p>
+    <p>📞 351-8581997</p>
+    <p>✉️ walter.rodas@email.com</p>
+
+    <div class="section">
+      <h3 id="profile-title">Perfil</h3>
+      <p id="profile-text">Profesor de informática y programación con amplia experiencia en educación secundaria, apasionado por la innovación tecnológica aplicada a la enseñanza.</p>
+    </div>
+
+    <div class="section">
+      <h3 id="exp-title">Experiencia</h3>
+      <ul id="exp-list">
+        <li>Docente en IPET 404 – Programación 2 e Informática Aplicada (5°B).</li>
+        <li>Docente de Laboratorio de Informática (7°B).</li>
+        <li>Analista de sistemas con proyectos de software educativo.</li>
+      </ul>
+    </div>
+
+    <div class="section">
+      <h3 id="skills-title">Habilidades</h3>
+      <p>💻 Programación (Python, SQL, Web)</p>
+      <p>📊 Manejo de datos</p>
+      <p>🧑‍🏫 Innovación pedagógica</p>
+    </div>
+
+    <div class="section">
+      <h3 id="portfolio-title">Mini Portfolio</h3>
+      <div class="portfolio">
+        <a href="https://waltermarce.github.io/chatbot_feria_ciencias/" target="_blank">
+          <img src="https://i.ibb.co/q1rfsc9/chatbot.png" alt="Chatbot Feria de Ciencias">
+        </a>
+        <a href="https://waltermarce.github.io/carrito_compras/" target="_blank">
+          <img src="https://i.ibb.co/tM8SxV8/carrito.png" alt="Carrito de Compras">
+        </a>
+        <a href="https://waltermarce.github.io/" target="_blank">
+          <img src="https://i.ibb.co/n1Y5rt1/proyecto.png" alt="Proyecto Web">
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <!-- Chatbot -->
+  <div class="chatbot">
+    <div class="messages" id="messages"></div>
+    <div class="input-area">
+      <input type="text" id="userInput" placeholder="Escribí tu pregunta...">
+      <button onclick="sendMessage()">Enviar</button>
+      <button class="mic-btn" onclick="startListening()">🎤</button>
+      <button class="theme-btn" onclick="toggleTheme()">🌙/☀️</button>
+      <button class="lang-btn" onclick="toggleLang()">🌍</button>
+    </div>
+  </div>
+
+  <script>
+    let currentLang = "es"; // es = español, en = inglés
+
+    function speak(text) {
+      const utterance = new SpeechSynthesisUtterance(text);
+      utterance.lang = currentLang === "es" ? "es-ES" : "en-US";
+      speechSynthesis.speak(utterance);
+    }
+
+    function showMessage(text, sender) {
+      const messages = document.getElementById("messages");
+      const msg = document.createElement("div");
+      msg.className = sender;
+      msg.innerText = text;
+      messages.appendChild(msg);
+      messages.scrollTop = messages.scrollHeight;
+    }
+
+    function sendMessage(textFromMic = null) {
+      const input = document.getElementById("userInput");
+      const text = textFromMic ? textFromMic : input.value.trim();
+      if (text === "") return;
+
+      showMessage(text, "user");
+
+      let response = currentLang === "es"
+        ? "Lo siento, no entendí tu consulta."
+        : "Sorry, I didn't understand your query.";
+
+      if (text.toLowerCase().includes("experiencia") || text.toLowerCase().includes("experience")) {
+        response = currentLang === "es"
+          ? "Walter tiene más de 10 años de experiencia docente en Programación e Informática."
+          : "Walter has over 10 years of teaching experience in Programming and Computer Science.";
+      } else if (text.toLowerCase().includes("habilidades") || text.toLowerCase().includes("skills")) {
+        response = currentLang === "es"
+          ? "Posee habilidades en Python, SQL, desarrollo web y pedagogía innovadora."
+          : "He has skills in Python, SQL, web development, and innovative pedagogy.";
+      } else if (text.toLowerCase().includes("formación") || text.toLowerCase().includes("education")) {
+        response = currentLang === "es"
+          ? "Walter es Analista de Sistemas y Profesor de Informática."
+          : "Walter is a Systems Analyst and Computer Science Teacher.";
+      } else if (text.toLowerCase().includes("contacto") || text.toLowerCase().includes("contact")) {
+        response = currentLang === "es"
+          ? "Podés contactarlo al 351-8581997 o por email."
+          : "You can contact him at 351-8581997 or by email.";
+      }
+
+      setTimeout(() => {
+        showMessage(response, "bot");
+        speak(response);
+      }, 600);
+
+      input.value = "";
+    }
+
+    function startListening() {
+      if (!('webkitSpeechRecognition' in window)) {
+        alert("Tu navegador no soporta reconocimiento de voz");
+        return;
+      }
+      const recognition = new webkitSpeechRecognition();
+      recognition.lang = currentLang === "es" ? "es-ES" : "en-US";
+      recognition.start();
+      recognition.onresult = function(event) {
+        const transcript = event.results[0][0].transcript;
+        sendMessage(transcript);
+      };
+    }
+
+    function toggleTheme() {
+      document.body.classList.toggle("dark");
+      document.body.classList.toggle("light");
+    }
+
+    function toggleLang() {
+      currentLang = currentLang === "es" ? "en" : "es";
+
+      if (currentLang === "es") {
+        document.getElementById("profile-title").innerText = "Perfil";
+        document.getElementById("profile-text").innerText = "Profesor de informática y programación con amplia experiencia en educación secundaria, apasionado por la innovación tecnológica aplicada a la enseñanza.";
+        document.getElementById("exp-title").innerText = "Experiencia";
+        document.getElementById("skills-title").innerText = "Habilidades";
+        document.getElementById("portfolio-title").innerText = "Mini Portfolio";
+        document.getElementById("userInput").placeholder = "Escribí tu pregunta...";
+      } else {
+        document.getElementById("profile-title").innerText = "Profile";
+        document.getElementById("profile-text").innerText = "Computer Science and Programming teacher with extensive experience in secondary education, passionate about technological innovation applied to teaching.";
+        document.getElementById("exp-title").innerText = "Experience";
+        document.getElementById("skills-title").innerText = "Skills";
+        document.getElementById("portfolio-title").innerText = "Mini Portfolio";
+        document.getElementById("userInput").placeholder = "Type your question...";
+      }
+
+      showMessage(currentLang === "es" ? "Idioma cambiado a Español 🇦🇷" : "Language switched to English 🇬🇧", "bot");
+    }
+
+    // 🚀 Presentación automática
+    window.onload = async function() {
+      const introEs = [
+        "👋 ¡Hola! Bienvenido al CV interactivo de Walter Rodas.",
+        "Soy tu asistente virtual y te voy a contar un poco sobre él.",
+        "Podés preguntarme por su experiencia, habilidades, formación o contacto."
+      ];
+      const introEn = [
+        "👋 Hello! Welcome to Walter Rodas' interactive CV.",
+        "I’m your virtual assistant and I’ll tell you a bit about him.",
+        "You can ask me about his experience, skills, education, or contact info."
+      ];
+
+      const intro = currentLang === "es" ? introEs : introEn;
+      for (let i = 0; i < intro.length; i++) {
+        await new Promise(res => setTimeout(res, 2000));
+        showMessage(intro[i], "bot");
+        speak(intro[i]);
+      }
+    }
+  </script>
+</body>
+</html>
